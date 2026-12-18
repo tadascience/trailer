@@ -42,6 +42,10 @@ jobs:
         with:
           extra-packages: any::rcmdcheck
           needs: check
+      # The tests that film need a video encoder; Chrome is already there.
+      - name: Install ffmpeg
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends ffmpeg
       - uses: r-lib/actions/check-r-package@v2
         with:
           upload-snapshots: true
