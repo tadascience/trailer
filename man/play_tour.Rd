@@ -2,9 +2,15 @@
 % Please edit documentation in R/shinywood.R
 \name{play_tour}
 \alias{play_tour}
+\alias{play_scene}
+\alias{end_tour}
 \title{Film a tour with shinywood}
 \usage{
 play_tour(movie, tour, start = TRUE, seconds = NULL, click = TRUE)
+
+play_scene(movie, tour, scene, seconds = NULL, start = NULL, click = TRUE)
+
+end_tour(movie, tour, click = TRUE)
 }
 \arguments{
 \item{movie}{A movie, from \code{shinywood::movie()}.}
@@ -12,35 +18,68 @@ play_tour(movie, tour, start = TRUE, seconds = NULL, click = TRUE)
 \item{tour}{A \code{\link[=tour]{tour()}}.}
 
 \item{start}{Whether to start the tour. Use \code{FALSE} when the app starts it by
-itself, or when an earlier step does, such as a click on \code{\link[=tour_button]{tour_button()}}.}
+itself, or when an earlier step does, such as a click on \code{\link[=tour_button]{tour_button()}}. For
+\code{play_scene()}, it can only be \code{TRUE} for the first scene, which is the
+default.}
 
-\item{seconds}{How long to stay on each scene: one number, one for each scene,
-or \code{NULL} for the time it takes to read it, from \code{\link[=reading_time]{reading_time()}}.}
+\item{seconds}{How long to stay on a scene before the next step, \code{NULL} for the
+time it takes to read it, from \code{\link[=reading_time]{reading_time()}}. For \code{play_tour()}, one number,
+or one for each scene.}
 
 \item{click}{Whether to click on the buttons of the tour with the pointer. With
 \code{FALSE}, the tour goes to the next scene without it.}
+
+\item{scene}{The scene to play: its number, or its title.}
 }
 \value{
 The movie, with the steps of the tour.
 }
 \description{
-\code{play_tour()} adds the steps of a tour to a movie of the
-\href{https://github.com/tadascience/shinywood}{shinywood} package: it starts the
-tour, stays on each scene for as long as it takes to read, and clicks the button
-to go to the next one, until the tour is done. The movie fails when a scene does
-not show, for example when the element that it points at is not in the app.
+These functions add the steps of a tour to a movie of the
+\href{https://github.com/tadascience/shinywood}{shinywood} package. The movie fails
+when a scene does not show, for example when the element that it points at is not
+in the app.
 }
 \details{
+\itemize{
+\item \code{play_tour()} plays all of the tour: it starts it, stays on each scene for as
+long as it takes to read, and clicks the button to go to the next one, until
+the tour is done.
+\item \code{play_scene()} plays one scene, so that steps of shinywood, such as \code{click()} or
+\code{type()}, can do things in the app while it shows. The first scene starts the
+tour. The next ones check that the scene before still shows, and click on its
+button to go on.
+\item \code{end_tour()} clicks on the button of the last scene, and checks that the tour
+ended.
+}
+
 The app has to have the tour in its UI, with \code{\link[=use_tour]{use_tour()}}. Without it, the
 movie fails as it starts.
+
+What inputs open outside of their own box, such as the choices of a selectize
+input or a menu, shows above the overlay of the tour and the text of the scene,
+so that it can be clicked during a scene.
 }
 \examples{
 guide <- tour() |>
   scene("Reactivity", "This app summarises a dataset.") |>
-  scene("Choose", "Pick one of three datasets.", at = "dataset")
+  scene("Choose", "Pick one of three datasets.", at = "dataset") |>
+  scene("The summary", "It follows what you choose.", at = "summary")
 
 if (requireNamespace("shinywood", quietly = TRUE)) {
-  shinywood::movie("app", "tour.mp4") |>
+  library(shinywood)
+
+  # All of the tour.
+  movie("app", "tour.mp4") |>
     play_tour(guide)
+
+  # Scene by scene, with steps of shinywood during a scene.
+  movie("app", "tour.mp4") |>
+    play_scene(guide, 1) |>
+    play_scene(guide, "Choose") |>
+    click("dataset") |>
+    click("[data-value=cars]") |>
+    play_scene(guide, 3) |>
+    end_tour(guide)
 }
 }

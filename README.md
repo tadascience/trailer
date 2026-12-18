@@ -74,7 +74,7 @@ The server knows what the tour does from three inputs named after its id:
 
 ## Film it
 
-`play_tour()` adds the tour to a movie of shinywood: it starts the tour, stays on each
+`play_tour()` adds all of the tour to a movie of shinywood: it starts the tour, stays on each
 scene for as long as it takes to read, and clicks on *Next*. The film fails when a
 scene does not show.
 
@@ -85,6 +85,28 @@ movie(app, "tour.mp4") |>
   play_tour(guide) |>
   film()
 ```
+
+To do things in the app during the tour, play it scene by scene with `play_scene()`,
+with steps of shinywood in between, and end it with `end_tour()`:
+
+```r
+movie(app, "tour.mp4") |>
+  play_scene(guide, 1) |>
+  play_scene(guide, "Choose a dataset") |>
+  click("dataset") |>
+  click("[data-value=cars]") |>
+  play_scene(guide, "How many rows") |>
+  click("obs") |>
+  type("5", replace = TRUE) |>
+  play_scene(guide, 4) |>
+  play_scene(guide, 5) |>
+  end_tour(guide) |>
+  film()
+```
+
+Each scene first checks that the one before still shows. What inputs open outside of
+their own box, such as the choices of `selectInput()`, shows above the dimmed page and
+the text of the scene, as a menu would, so it can be clicked during a scene.
 
 ## License
 

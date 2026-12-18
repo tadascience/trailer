@@ -10,6 +10,15 @@
   // How long a scene waits for its element, in milliseconds.
   const WAIT = 10000;
 
+  // Popups that inputs open outside of their own box.
+  const POPUPS = [
+    ".selectize-dropdown",
+    ".dropdown-menu",
+    ".datepicker",
+    ".popover",
+    ".tooltip",
+  ].join(", ");
+
   const tours = {};
   const states = {};
   let running = null;
@@ -193,6 +202,10 @@
       prevBtnText: tour.prevBtnText,
       doneBtnText: tour.doneBtnText,
       popoverClass: "trailer-popover",
+      // What the highlighted element opens, such as the choices of a selectize
+      // input, is above the overlay, so that it can be seen and clicked during a
+      // scene.
+      allowedElements: POPUPS,
       onNextClick: () => {
         if (driver.isLastStep()) {
           ending = "done";
