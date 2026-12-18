@@ -26,6 +26,74 @@ test_that("play_tour() says what is wrong", {
   })
 })
 
+choose <- tour() |>
+  scene("Reactivity", "This app summarises a dataset.") |>
+  scene("Choose a dataset", "Pick one of three.", at = "dataset") |>
+  scene("The summary", at = "summary")
+
+test_that("play_scene() and end_tour() play a tour scene by scene", {
+  skip_if_not_installed("shinywood")
+  movie <- shinywood::movie("app", "tour.mp4") |>
+    play_scene(choose, 1) |>
+    play_scene(choose, "Choose a dataset", seconds = 1) |>
+    shinywood::click("dataset") |>
+    play_scene(choose, 3, click = FALSE) |>
+    end_tour(choose)
+  expect_snapshot(movie)
+
+  # When the app starts the tour.
+  movie <- shinywood::movie("app", "tour.mp4") |>
+    play_scene(choose, 1, start = FALSE, seconds = 0)
+  expect_length(movie$steps, 1)
+})
+
+test_that("play_scene() says what is wrong", {
+  skip_if_not_installed("shinywood")
+  movie <- shinywood::movie("app", "tour.mp4")
+  twice <- tour() |> scene("Same") |> scene("Same")
+  expect_snapshot(error = TRUE, {
+    play_scene(movie, choose, "Nothing")
+    play_scene(movie, twice, "Same")
+    play_scene(movie, choose, 4)
+    play_scene(movie, choose, 1.5)
+    play_scene(movie, choose, 2, start = TRUE)
+    play_scene(movie, choose, 2, seconds = -1)
+    end_tour(movie, tour())
+  })
+})
+
+test_that("shinywood does things in the app during a scene", {
+  skip_if_cannot_film()
+  movie <- test_movie(example_app("03_reactivity", choose)) |>
+    play_scene(choose, 1, seconds = 0.4) |>
+    play_scene(choose, "Choose a dataset", seconds = 0.4) |>
+    # The choices open outside of the highlighted input, above the overlay and
+    # the text of the scene, which is under the input.
+    shinywood::click("dataset") |>
+    shinywood::click(".selectize-dropdown [data-value=cars]") |>
+    shinywood::expect_text("summary", "dist") |>
+    play_scene(choose, 3, seconds = 0.4) |>
+    end_tour(choose) |>
+    shinywood::expect_text(
+      "tour_said",
+      "active TRUE, scene 1, scene 2, scene 3, active FALSE, ended done"
+    )
+  expect_message(shinywood::film(movie), "Filmed")
+})
+
+test_that("the film fails when a step closes the tour during a scene", {
+  skip_if_cannot_film()
+  movie <- test_movie(example_app("03_reactivity", choose), timeout = 2) |>
+    play_scene(choose, 1, seconds = 0.2) |>
+    shinywood::press("Escape") |>
+    play_scene(choose, 2)
+  expect_error(
+    suppressMessages(shinywood::film(movie)),
+    'The tour \\"tour\\" is not showing',
+    fixed = TRUE
+  )
+})
+
 test_that("shinywood films a tour, and the app knows what it does", {
   skip_if_cannot_film()
   movie <- test_movie(example_app("03_reactivity", reactivity)) |>

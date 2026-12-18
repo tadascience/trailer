@@ -14,3 +14,9 @@
   position: absolute;
   pointer-events: none;
 }
+
+/* What inputs open during a scene, such as the choices of a selectize input, is
+   above the overlay, and also above the text of the scene, as a menu would be. */
+.driver-active {
+  --driver-allowed-z-index: 1000000001;
+}

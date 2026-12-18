@@ -28,7 +28,7 @@ video: tests do not see it.
 | --- | --- |
 | `R/tour.R` | `tour()`, `scene()`: tours as data |
 | `R/shiny.R` | `use_tour()`, `start_tour()`, `tour_button()`: tours in an app |
-| `R/shinywood.R` | `play_tour()`: steps of shinywood that film a tour |
+| `R/shinywood.R` | `play_tour()`, `play_scene()`, `end_tour()`: steps of shinywood that film a tour |
 | `inst/www/trailer.js` | In the page: tabs, waiting for elements, inputs, `window.trailer` |
 | `inst/www/driver.*` | driver.js, as released on npm. Do not edit |
 
@@ -46,6 +46,10 @@ video: tests do not see it.
   their one element, or `#trailer-area`, an element over all of them.
 - **Filming fails when a scene does not show.** `trailer.showing(id, n)` is `true`, or
   says why not, and shinywood's `expect_js()` quotes it.
+- **Scenes can be played one by one,** with steps of shinywood in between that act in
+  the app. Each `play_scene()` checks that the scene before still shows. Popups that
+  inputs open (selectize, menus, date pickers) are `allowedElements` of driver.js,
+  raised above its overlay and above the text of the scene, as a menu would be.
 - **The server knows,** from `<id>_active`, `<id>_scene` and `<id>_ended` (an event).
 
 ## Conventions

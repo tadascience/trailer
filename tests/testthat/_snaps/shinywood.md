@@ -40,3 +40,65 @@
       Error in `play_tour()`:
       ! `seconds` must be one number, or 5 (one for each scene).
 
+# play_scene() and end_tour() play a tour scene by scene
+
+    Code
+      movie
+    Output
+      <movie> tour.mp4, 1920 x 1080, 20 images per second
+       1. run_js("trailer.start(\"tour\", { strict: true })")
+       2. expect_js("trailer.showing(\"tour\", 1)")
+       3. pause(2.8)
+       4. expect_js("trailer.showing(\"tour\", 1)")
+       5. click(".driver-popover-next-btn")
+       6. expect_js("trailer.showing(\"tour\", 2)")
+       7. pause(1)
+       8. click("dataset")
+       9. expect_js("trailer.showing(\"tour\", 2)")
+      10. run_js("document.querySelector('.driver-popover-next-btn').click()")
+      11. expect_js("trailer.showing(\"tour\", 3)")
+      12. pause(2)
+      13. expect_js("trailer.showing(\"tour\", 3)")
+      14. click(".driver-popover-next-btn")
+      15. expect_js("!trailer.state(\"tour\").active")
+
+# play_scene() says what is wrong
+
+    Code
+      play_scene(movie, choose, "Nothing")
+    Condition
+      Error in `play_scene()`:
+      ! `scene` must be the title of a scene, and no scene is "Nothing".
+    Code
+      play_scene(movie, twice, "Same")
+    Condition
+      Error in `play_scene()`:
+      ! Scenes 1 and 2 have the title "Same".
+      i Use the number of the scene.
+    Code
+      play_scene(movie, choose, 4)
+    Condition
+      Error in `play_scene()`:
+      ! `scene` must be the number of a scene, from 1 to 3, or its title.
+    Code
+      play_scene(movie, choose, 1.5)
+    Condition
+      Error in `play_scene()`:
+      ! `scene` must be the number of a scene, from 1 to 3, or its title.
+    Code
+      play_scene(movie, choose, 2, start = TRUE)
+    Condition
+      Error in `play_scene()`:
+      ! A tour starts with its first scene, not scene 2.
+      i Use `start = FALSE` when the tour already shows.
+    Code
+      play_scene(movie, choose, 2, seconds = -1)
+    Condition
+      Error in `play_scene()`:
+      ! `seconds` must be 0 or more, not -1.
+    Code
+      end_tour(movie, tour())
+    Condition
+      Error in `end_tour()`:
+      ! `tour` has no scenes.
+

@@ -3,6 +3,8 @@
 S3method(as.data.frame,trailer_tour)
 S3method(length,trailer_tour)
 S3method(print,trailer_tour)
+export(end_tour)
+export(play_scene)
 export(play_tour)
 export(reading_time)
 export(scene)
