@@ -8,3 +8,9 @@
 .driver-popover.trailer-popover .driver-popover-description:empty {
   display: none;
 }
+
+/* What a scene points at when its element has no box of its own. */
+#trailer-area {
+  position: absolute;
+  pointer-events: none;
+}

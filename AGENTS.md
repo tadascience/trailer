@@ -42,7 +42,8 @@ video: tests do not see it.
   tab and waits for its element, then asks driver.js to show it.
 - **Targets as in shinywood:** an id, preferring a bound input, then a CSS selector. An
   input is shown with its label (`.shiny-input-container`). Elements with
-  `display: contents`, such as table outputs, are shown by what they contain.
+  `display: contents`, such as table and UI outputs, are shown by what they contain:
+  their one element, or `#trailer-area`, an element over all of them.
 - **Filming fails when a scene does not show.** `trailer.showing(id, n)` is `true`, or
   says why not, and shinywood's `expect_js()` quotes it.
 - **The server knows,** from `<id>_active`, `<id>_scene` and `<id>_ended` (an event).
