@@ -1,0 +1,11 @@
+^.*\.Rproj$
+^\.Rproj\.user$
+^LICENSE\.md$
+^AGENTS\.md$
+^CLAUDE\.md$
+^\.claude$
+^\.github$
+^air\.toml$
+^README\.Rmd$
+^.*\.mp4$
+^.*-failed\.jpg$

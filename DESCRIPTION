@@ -1,0 +1,39 @@
+Package: trailer
+Title: Guided Tours of Shiny Apps, Written with Pipes
+Version: 0.0.0.9000
+Authors@R: c(
+    person("Romain", "François", email = "romain@tada.science", role = c("aut", "cre")),
+    person("tada.science", role = "cph"),
+    person("Kamran", "Ahmed", role = c("ctb", "cph"),
+           comment = "Author of the bundled 'driver.js' library")
+  )
+Description: Write the guided tour of a 'shiny' app in R, as a pipe of
+    scenes: a title, a text and what to point at, with the tab to open
+    first. A tour is data that R can print, count and check, shown in the
+    app with the 'driver.js' library. The app knows when the tour starts,
+    which scene shows and how it ends, and the 'shinywood' package can film
+    it, scene by scene.
+License: MIT + file LICENSE
+URL: https://github.com/tadascience/trailer
+BugReports: https://github.com/tadascience/trailer/issues
+Encoding: UTF-8
+Roxygen: list(markdown = TRUE)
+Depends:
+    R (>= 4.1.0)
+Imports:
+    cli,
+    htmltools,
+    jsonlite,
+    rlang (>= 1.1.0),
+    shiny (>= 1.8.1)
+Suggests:
+    bslib,
+    chromote,
+    pkgload,
+    shinywood,
+    testthat (>= 3.2.0),
+    withr
+Remotes:
+    tadascience/shinywood
+Config/testthat/edition: 3
+Config/roxygen2/version: 8.1.2

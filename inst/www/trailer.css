@@ -1,0 +1,10 @@
+/* Tours take the fonts of the app, and a scene without text has no empty line. */
+.driver-popover.trailer-popover {
+  font-family: inherit;
+}
+.driver-popover.trailer-popover .driver-popover-title {
+  font-family: inherit;
+}
+.driver-popover.trailer-popover .driver-popover-description:empty {
+  display: none;
+}
