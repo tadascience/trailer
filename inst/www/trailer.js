@@ -65,14 +65,48 @@
     }
   }
 
-  // Outputs such as tableOutput() have no box of their own (display: contents):
-  // what they contain shows instead.
+  // Outputs such as tableOutput() and uiOutput() have no box of their own
+  // (display: contents). What they contain shows instead: their element when there is
+  // one, or else an element over all of them, which driver.js can point at.
   function boxed(element) {
     while (element && getComputedStyle(element).display === "contents") {
-      if (!element.firstElementChild) return element;
-      element = element.firstElementChild;
+      const children = Array.from(element.children).filter(
+        (child) => !["SCRIPT", "STYLE", "TEMPLATE"].includes(child.tagName)
+      );
+      if (children.length === 0) return element;
+      if (children.length > 1) return area(children.map(boxed));
+      element = children[0];
     }
     return element;
+  }
+
+  function area(elements) {
+    const boxes = elements
+      .filter(isVisible)
+      .map((element) => element.getBoundingClientRect());
+    let proxy = document.getElementById("trailer-area");
+    if (!proxy) {
+      proxy = document.createElement("div");
+      proxy.id = "trailer-area";
+      proxy.setAttribute("aria-hidden", "true");
+      document.body.appendChild(proxy);
+    }
+    if (boxes.length === 0) {
+      proxy.style.display = "none";
+      return proxy;
+    }
+    const left = Math.min(...boxes.map((box) => box.left));
+    const top = Math.min(...boxes.map((box) => box.top));
+    const right = Math.max(...boxes.map((box) => box.right));
+    const bottom = Math.max(...boxes.map((box) => box.bottom));
+    Object.assign(proxy.style, {
+      display: "block",
+      left: `${left + window.scrollX}px`,
+      top: `${top + window.scrollY}px`,
+      width: `${right - left}px`,
+      height: `${bottom - top}px`,
+    });
+    return proxy;
   }
 
   function isVisible(element) {
@@ -194,6 +228,8 @@
       st.active = false;
       st.scene = null;
       st.shown = false;
+      const proxy = document.getElementById("trailer-area");
+      if (proxy) proxy.remove();
       setInput(`${id}_active`, false);
       setInput(`${id}_ended`, ending, true);
     }
