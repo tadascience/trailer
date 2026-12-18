@@ -158,7 +158,10 @@
       }
       if (!link.classList.contains("active")) link.click();
     }
-    st.waiting = scene.at ? `for "${scene.at}" to be visible` : null;
+    // What it waits for is said when it is asked, as the page changes meanwhile.
+    st.waiting = scene.at
+      ? () => (find(scene.at) ? `for "${scene.at}" to be visible` : `for "${scene.at}", which nothing matches yet`)
+      : null;
     if (scene.at && !(await until(() => isVisible(find(scene.at))))) {
       return find(scene.at)
         ? `"${scene.at}" is not visible.`
@@ -277,7 +280,10 @@
     const popover = document.querySelector(".driver-popover");
     if (st.active && st.shown && st.scene === n && isVisible(popover)) return true;
     if (!st.active) return `The tour "${id}" is not showing.`;
-    if (st.waiting) return `Scene ${n} of "${id}" is waiting ${st.waiting}.`;
+    if (st.waiting) {
+      const waiting = typeof st.waiting === "function" ? st.waiting() : st.waiting;
+      return `Scene ${n} of "${id}" is waiting ${waiting}.`;
+    }
     return `The tour "${id}" shows scene ${st.scene}, not ${n}.`;
   }
 

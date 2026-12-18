@@ -9,3 +9,7 @@
 ^README\.Rmd$
 ^.*\.mp4$
 ^.*-failed\.jpg$
+^_pkgdown\.yml$
+^docs$
+^pkgdown$
+^vignettes/articles$

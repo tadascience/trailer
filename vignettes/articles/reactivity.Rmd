@@ -1,0 +1,169 @@
+---
+title: "Film a tour"
+description: >
+  Write a tour of one of the example apps of shiny, and film it with shinywood, scene by
+  scene.
+# Only what is in `src` is found.
+resource_files:
+- tour.jpg
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+options(cli.progress_show_after = Inf)
+```
+
+This is the tour that we are going to write, of an app that comes with shiny, and the
+movie of it. Nobody recorded it: it is filmed by the code of this page, each time the
+website is built.
+
+```{=html}
+<video src="tour.mp4" poster="tour.jpg" width="1280" height="720"
+  style="width: 100%; height: auto; border: 1px solid #dedede" controls muted playsinline
+  aria-label="A guided tour of the Reactivity example app of shiny. The page is dimmed, and a box in the middle introduces the app. The tour then highlights the menu of datasets, and the pointer chooses cars. It highlights the caption, where Speed and stopping distance is typed, then the number of rows, set to 5, then the summary and the table, which follow. The pointer clicks Next after each scene, and Done at the end."></video>
+```
+
+## The app
+
+shiny has example apps, each in a folder. This one, "Reactivity", has three inputs,
+`caption`, `dataset` and `obs`, and two outputs, `summary` and `view`:
+
+```{r}
+example <- system.file("examples-shiny", "03_reactivity", package = "shiny")
+```
+
+## Write the tour
+
+A tour is a series of scenes, added with a pipe. Each one has a title, a text, and what
+it points at, with `at`: the id of an input or an output, or a CSS selector. Without `at`,
+the scene is in the middle of the page.
+
+```{r}
+library(trailer)
+
+guide <- tour() |>
+  scene("Reactivity", "This app summarises one of three datasets of R.") |>
+  scene(
+    "Choose a dataset",
+    "The summary and the table follow what you choose.",
+    at = "dataset"
+  ) |>
+  scene("Name it", "The caption is the title of the summary.", at = "caption") |>
+  scene("How many rows", "The table shows this many.", at = "obs") |>
+  scene("The summary", "Of each column of the dataset.", at = "summary") |>
+  scene("The first rows", "As many as you asked for.", at = "view")
+```
+
+The tour is data, so R can show it, count its scenes, or check them in tests:
+
+```{r}
+guide
+as.data.frame(guide)[c("title", "at", "seconds")]
+```
+
+`seconds` is the time it takes to read a scene. A movie stays on each scene for as long.
+
+## Show it in the app
+
+In the app, `use_tour()` goes in the UI. Here, we add it to the UI of the example, with a
+function that makes the app with a tour:
+
+```{r}
+with_tour <- function(tour) {
+  function() {
+    env <- new.env()
+    sys.source(file.path(example, "app.R"), envir = env)
+    shiny::shinyApp(
+      ui = htmltools::tagList(env$ui, use_tour(tour)),
+      server = env$server
+    )
+  }
+}
+
+app <- with_tour(guide)
+```
+
+A function that returns an app is one of the kinds of apps that shinywood films. It runs in
+another R process.
+
+In an app of your own, add `use_tour(guide)` to the UI, and `tour_button(guide)` for a
+button that starts it. The server knows what the tour does from three inputs:
+`input$tour_active`, `input$tour_scene`, and `input$tour_ended`, which is `"done"` or
+`"closed"`. See `?use_tour`.
+
+## Film it
+
+`play_tour()` adds all of the tour to a movie of
+[shinywood](https://tada.science/shinywood/): it starts the tour, stays on each scene, and
+clicks on *Next*.
+
+```{r, eval = FALSE}
+library(shinywood)
+
+movie(app, "tour.mp4") |>
+  play_tour(guide) |>
+  film()
+```
+
+A tour is better when things happen during it. So we play it scene by scene, with
+`play_scene()`, and use the steps of shinywood in between, while a scene shows:
+
+```{r}
+library(shinywood)
+
+demo <- movie(app, "tour.mp4") |>
+  play_scene(guide, 1) |>
+  play_scene(guide, "Choose a dataset") |>
+  click("dataset") |>
+  click("[data-value=cars]") |>
+  play_scene(guide, "Name it") |>
+  click("caption") |>
+  type("Speed and stopping distance", replace = TRUE) |>
+  play_scene(guide, "How many rows") |>
+  click("obs") |>
+  type("5", replace = TRUE) |>
+  play_scene(guide, "The summary") |>
+  play_scene(guide, "The first rows") |>
+  end_tour(guide) |>
+  expect_text("h3", "Speed and stopping distance") |>
+  expect_text("summary", "dist")
+```
+
+- A scene is chosen by its number or its title.
+- The menu of datasets opens outside of the highlighted input, and above the text of the
+  scene, as a menu would. The pointer can choose in it.
+- Each scene first checks that the one before still shows: a step could have closed the
+  tour.
+- `end_tour()` clicks on *Done*, and checks that the tour ended.
+- `expect_text()` checks how it ends: there is no video when it is not true.
+
+As with any movie, this is only a description so far:
+
+```{r}
+demo
+```
+
+`film()` starts the app and a Chrome without a window, plays the steps, and makes the video,
+with its first image, `tour.jpg`:
+
+```{r film}
+film(demo)
+```
+
+## When a scene does not show
+
+Let's say that a scene points at a plot, and the app has none. The scene waits for it,
+and then the film fails, and says why:
+
+```{r failure, error = TRUE}
+wrong <- tour() |>
+  scene("Reactivity", "This app summarises a dataset.") |>
+  scene("The plot", "It is not there.", at = "plot")
+
+movie(with_tour(wrong), "wrong.mp4", timeout = 2) |>
+  play_tour(wrong) |>
+  film()
+```
+
+The image that it mentions shows the app at that moment. So when the app changes, the
+script makes an up-to-date video of the tour, or says what to change.

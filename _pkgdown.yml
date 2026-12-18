@@ -1,0 +1,26 @@
+url: https://tada.science/trailer/
+
+template:
+  package: tada.pkgdown
+
+home:
+  title: Guided tours of Shiny apps, written with pipes
+
+reference:
+- title: Write a tour
+  contents:
+  - tour
+  - scene
+  - reading_time
+- title: Show it in an app
+  contents:
+  - use_tour
+- title: Film it with shinywood
+  contents:
+  - play_tour
+
+articles:
+- title: Articles
+  navbar: ~
+  contents:
+  - articles/reactivity
