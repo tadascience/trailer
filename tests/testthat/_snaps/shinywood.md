@@ -22,31 +22,31 @@
       16. click(".driver-popover-next-btn")
       17. expect_js("!trailer.state(\"tour\").active")
 
-# tour_movie() and play_tour() say what is wrong
+# set_tour() and play_tour() say what is wrong
 
     Code
-      tour_movie(movie, tour())
+      set_tour(movie, tour())
     Condition
-      Error in `tour_movie()`:
+      Error in `set_tour()`:
       ! `tour` has no scenes.
     Code
-      tour_movie(list(), reactivity)
+      set_tour(list(), reactivity)
     Condition
-      Error in `tour_movie()`:
+      Error in `set_tour()`:
       ! `movie` must be a movie from `shinywood::movie()`, not an empty list.
     Code
       play_tour(movie)
     Condition
       Error in `play_tour()`:
       ! This movie has no tour.
-      i Give it one with `tour_movie(guide)` first.
+      i Give it one with `set_tour(guide)` first.
     Code
-      play_tour(tour_movie(movie, reactivity), seconds = c(1, 2))
+      play_tour(set_tour(movie, reactivity), seconds = c(1, 2))
     Condition
       Error in `play_tour()`:
       ! `seconds` must be one number, or 5 (one for each scene).
     Code
-      play_tour(tour_movie(movie, reactivity), seconds = -1)
+      play_tour(set_tour(movie, reactivity), seconds = -1)
     Condition
       Error in `play_tour()`:
       ! `seconds` must be one number, or 5 (one for each scene).
@@ -112,11 +112,11 @@
     Condition
       Error in `play_scene()`:
       ! This movie has no tour.
-      i Give it one with `tour_movie(guide)` first.
+      i Give it one with `set_tour(guide)` first.
     Code
       end_tour(movie)
     Condition
       Error in `end_tour()`:
       ! This movie has no tour.
-      i Give it one with `tour_movie(guide)` first.
+      i Give it one with `set_tour(guide)` first.
 

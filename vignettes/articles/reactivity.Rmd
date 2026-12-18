@@ -93,7 +93,7 @@ button that starts it. The server knows what the tour does from three inputs:
 
 ## Film it
 
-`tour_movie()` gives a movie of [shinywood](https://tada.science/shinywood/) its tour, and
+`set_tour()` gives a movie of [shinywood](https://tada.science/shinywood/) its tour, and
 `play_tour()` plays all of it: it starts the tour, stays on each scene, and clicks on
 *Next*.
 
@@ -101,7 +101,7 @@ button that starts it. The server knows what the tour does from three inputs:
 library(shinywood)
 
 movie(app, "tour.mp4") |>
-  tour_movie(guide) |>
+  set_tour(guide) |>
   play_tour() |>
   film()
 ```
@@ -113,7 +113,7 @@ A tour is better when things happen during it. So we play it scene by scene, wit
 library(shinywood)
 
 demo <- movie(app, "tour.mp4") |>
-  tour_movie(guide) |>
+  set_tour(guide) |>
   play_scene(1) |>
   play_scene("Choose a dataset") |>
   click("dataset") |>
@@ -131,7 +131,7 @@ demo <- movie(app, "tour.mp4") |>
   expect_text("summary", "dist")
 ```
 
-- The movie has the tour since `tour_movie()`, so the next steps do not need it.
+- The movie has the tour since `set_tour()`, so the next steps do not need it.
 - A scene is chosen by its number or its title.
 - The menu of datasets opens outside of the highlighted input, and above the text of the
   scene, as a menu would. The pointer can choose in it.
@@ -164,7 +164,7 @@ wrong <- tour() |>
   scene("The plot", "It is not there.", at = "plot")
 
 movie(with_tour(wrong), "wrong.mp4", timeout = 2) |>
-  tour_movie(wrong) |>
+  set_tour(wrong) |>
   play_tour() |>
   film()
 ```

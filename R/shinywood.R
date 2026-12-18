@@ -5,7 +5,7 @@
 #' when a scene does not show, for example when the element that it points at is not
 #' in the app.
 #'
-#' * `tour_movie()` gives the movie its tour, which the next steps play. It adds no
+#' * `set_tour()` gives the movie its tour, which the next steps play. It adds no
 #'   step itself.
 #' * `play_tour()` plays all of the tour: it starts it, stays on each scene for as
 #'   long as it takes to read, and clicks the button to go to the next one, until
@@ -25,7 +25,7 @@
 #' so that it can be clicked during a scene.
 #'
 #' @param movie A movie, from `shinywood::movie()`. For the functions that play, one
-#'   that has a tour, from `tour_movie()`.
+#'   that has a tour, from `set_tour()`.
 #' @param tour A [tour()].
 #' @param start Whether to start the tour. Use `FALSE` when the app starts it by
 #'   itself, or when an earlier step does, such as a click on [tour_button()]. For
@@ -50,12 +50,12 @@
 #'
 #'   # All of the tour.
 #'   movie("app", "tour.mp4") |>
-#'     tour_movie(guide) |>
+#'     set_tour(guide) |>
 #'     play_tour()
 #'
 #'   # Scene by scene, with steps of shinywood during a scene.
 #'   movie("app", "tour.mp4") |>
-#'     tour_movie(guide) |>
+#'     set_tour(guide) |>
 #'     play_scene(1) |>
 #'     play_scene("Choose") |>
 #'     click("dataset") |>
@@ -63,7 +63,7 @@
 #'     play_scene(3) |>
 #'     end_tour()
 #' }
-tour_movie <- function(movie, tour) {
+set_tour <- function(movie, tour) {
   check_shinywood()
   check_movie(movie)
   check_tour(tour)
@@ -72,7 +72,7 @@ tour_movie <- function(movie, tour) {
   movie
 }
 
-#' @rdname tour_movie
+#' @rdname set_tour
 #' @export
 play_tour <- function(movie, start = TRUE, seconds = NULL, click = TRUE) {
   tour <- movie_tour(movie)
@@ -103,7 +103,7 @@ play_tour <- function(movie, start = TRUE, seconds = NULL, click = TRUE) {
   ended(movie, id)
 }
 
-#' @rdname tour_movie
+#' @rdname set_tour
 #' @param scene The scene to play: its number, or its title.
 #' @export
 play_scene <- function(
@@ -142,7 +142,7 @@ play_scene <- function(
   shows(movie, id, i, seconds)
 }
 
-#' @rdname tour_movie
+#' @rdname set_tour
 #' @export
 end_tour <- function(movie, click = TRUE) {
   tour <- movie_tour(movie)
@@ -163,7 +163,7 @@ check_movie <- function(movie, call = rlang::caller_env()) {
   }
 }
 
-# The tour that tour_movie() gave to the movie.
+# The tour that set_tour() gave to the movie.
 movie_tour <- function(movie, call = rlang::caller_env()) {
   check_shinywood(call = call)
   check_movie(movie, call = call)
@@ -172,7 +172,7 @@ movie_tour <- function(movie, call = rlang::caller_env()) {
     cli::cli_abort(
       c(
         "This movie has no tour.",
-        i = "Give it one with {.code tour_movie(guide)} first."
+        i = "Give it one with {.code set_tour(guide)} first."
       ),
       call = call
     )

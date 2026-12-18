@@ -17,7 +17,7 @@ reference:
   - use_tour
 - title: Film it with shinywood
   contents:
-  - tour_movie
+  - set_tour
 
 articles:
 - title: Articles
