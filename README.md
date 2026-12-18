@@ -74,15 +74,16 @@ The server knows what the tour does from three inputs named after its id:
 
 ## Film it
 
-`play_tour()` adds all of the tour to a movie of shinywood: it starts the tour, stays on each
-scene for as long as it takes to read, and clicks on *Next*. The film fails when a
-scene does not show.
+`set_tour()` gives a movie of shinywood its tour, and `play_tour()` plays all of it: it
+starts the tour, stays on each scene for as long as it takes to read, and clicks on
+*Next*. The film fails when a scene does not show.
 
 ```r
 library(shinywood)
 
 movie(app, "tour.mp4") |>
-  play_tour(guide) |>
+  set_tour(guide) |>
+  play_tour() |>
   film()
 ```
 
@@ -91,16 +92,17 @@ with steps of shinywood in between, and end it with `end_tour()`:
 
 ```r
 movie(app, "tour.mp4") |>
-  play_scene(guide, 1) |>
-  play_scene(guide, "Choose a dataset") |>
+  set_tour(guide) |>
+  play_scene(1) |>
+  play_scene("Choose a dataset") |>
   click("dataset") |>
   click("[data-value=cars]") |>
-  play_scene(guide, "How many rows") |>
+  play_scene("How many rows") |>
   click("obs") |>
   type("5", replace = TRUE) |>
-  play_scene(guide, 4) |>
-  play_scene(guide, 5) |>
-  end_tour(guide) |>
+  play_scene(4) |>
+  play_scene(5) |>
+  end_tour() |>
   film()
 ```
 

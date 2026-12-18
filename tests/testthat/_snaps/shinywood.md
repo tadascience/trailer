@@ -22,20 +22,31 @@
       16. click(".driver-popover-next-btn")
       17. expect_js("!trailer.state(\"tour\").active")
 
-# play_tour() says what is wrong
+# set_tour() and play_tour() say what is wrong
 
     Code
-      play_tour(movie, tour())
+      set_tour(movie, tour())
     Condition
-      Error in `play_tour()`:
+      Error in `set_tour()`:
       ! `tour` has no scenes.
     Code
-      play_tour(movie, reactivity, seconds = c(1, 2))
+      set_tour(list(), reactivity)
+    Condition
+      Error in `set_tour()`:
+      ! `movie` must be a movie from `shinywood::movie()`, not an empty list.
+    Code
+      play_tour(movie)
+    Condition
+      Error in `play_tour()`:
+      ! This movie has no tour.
+      i Give it one with `set_tour(guide)` first.
+    Code
+      play_tour(set_tour(movie, reactivity), seconds = c(1, 2))
     Condition
       Error in `play_tour()`:
       ! `seconds` must be one number, or 5 (one for each scene).
     Code
-      play_tour(movie, reactivity, seconds = -1)
+      play_tour(set_tour(movie, reactivity), seconds = -1)
     Condition
       Error in `play_tour()`:
       ! `seconds` must be one number, or 5 (one for each scene).
@@ -65,40 +76,47 @@
 # play_scene() says what is wrong
 
     Code
-      play_scene(movie, choose, "Nothing")
+      play_scene(toured, "Nothing")
     Condition
       Error in `play_scene()`:
       ! `scene` must be the title of a scene, and no scene is "Nothing".
     Code
-      play_scene(movie, twice, "Same")
+      play_scene(twice, "Same")
     Condition
       Error in `play_scene()`:
       ! Scenes 1 and 2 have the title "Same".
       i Use the number of the scene.
     Code
-      play_scene(movie, choose, 4)
+      play_scene(toured, 4)
     Condition
       Error in `play_scene()`:
       ! `scene` must be the number of a scene, from 1 to 3, or its title.
     Code
-      play_scene(movie, choose, 1.5)
+      play_scene(toured, 1.5)
     Condition
       Error in `play_scene()`:
       ! `scene` must be the number of a scene, from 1 to 3, or its title.
     Code
-      play_scene(movie, choose, 2, start = TRUE)
+      play_scene(toured, 2, start = TRUE)
     Condition
       Error in `play_scene()`:
       ! A tour starts with its first scene, not scene 2.
       i Use `start = FALSE` when the tour already shows.
     Code
-      play_scene(movie, choose, 2, seconds = -1)
+      play_scene(toured, 2, seconds = -1)
     Condition
       Error in `play_scene()`:
       ! `seconds` must be 0 or more, not -1.
     Code
-      end_tour(movie, tour())
+      play_scene(movie, 1)
+    Condition
+      Error in `play_scene()`:
+      ! This movie has no tour.
+      i Give it one with `set_tour(guide)` first.
+    Code
+      end_tour(movie)
     Condition
       Error in `end_tour()`:
-      ! `tour` has no scenes.
+      ! This movie has no tour.
+      i Give it one with `set_tour(guide)` first.
 

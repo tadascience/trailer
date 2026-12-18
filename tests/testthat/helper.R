@@ -25,7 +25,9 @@ example_app <- function(example, tour) {
     } else {
       pkgload::load_all(source, quiet = TRUE, export_all = FALSE)
     }
-    app <- new.env()
+    # As a script would be: the packages that it attaches are then found, whatever the
+    # environment of this function is in the process of the app.
+    app <- new.env(parent = globalenv())
     sys.source(
       system.file("examples-shiny", example, "app.R", package = "shiny"),
       envir = app,

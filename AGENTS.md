@@ -28,7 +28,7 @@ video: tests do not see it.
 | --- | --- |
 | `R/tour.R` | `tour()`, `scene()`: tours as data |
 | `R/shiny.R` | `use_tour()`, `start_tour()`, `tour_button()`: tours in an app |
-| `R/shinywood.R` | `play_tour()`, `play_scene()`, `end_tour()`: steps of shinywood that film a tour |
+| `R/shinywood.R` | `set_tour()`, `play_tour()`, `play_scene()`, `end_tour()`: steps of shinywood that film a tour |
 | `inst/www/trailer.js` | In the page: tabs, waiting for elements, inputs, `window.trailer` |
 | `inst/www/driver.*` | driver.js, as released on npm. Do not edit |
 
@@ -50,6 +50,8 @@ video: tests do not see it.
   the app. Each `play_scene()` checks that the scene before still shows. Popups that
   inputs open (selectize, menus, date pickers) are `allowedElements` of driver.js,
   raised above its overlay and above the text of the scene, as a menu would be.
+- **A movie carries its tour,** as an attribute set by `set_tour()`, so that the steps
+  that play it need only the movie. shinywood keeps attributes as it adds steps.
 - **The server knows,** from `<id>_active`, `<id>_scene` and `<id>_ended` (an event).
 
 ## Conventions

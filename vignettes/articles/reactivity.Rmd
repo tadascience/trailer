@@ -71,7 +71,7 @@ function that makes the app with a tour:
 ```{r}
 with_tour <- function(tour) {
   function() {
-    env <- new.env()
+    env <- new.env(parent = globalenv())
     sys.source(file.path(example, "app.R"), envir = env)
     shiny::shinyApp(
       ui = htmltools::tagList(env$ui, use_tour(tour)),
@@ -93,15 +93,16 @@ button that starts it. The server knows what the tour does from three inputs:
 
 ## Film it
 
-`play_tour()` adds all of the tour to a movie of
-[shinywood](https://tada.science/shinywood/): it starts the tour, stays on each scene, and
-clicks on *Next*.
+`set_tour()` gives a movie of [shinywood](https://tada.science/shinywood/) its tour, and
+`play_tour()` plays all of it: it starts the tour, stays on each scene, and clicks on
+*Next*.
 
 ```{r, eval = FALSE}
 library(shinywood)
 
 movie(app, "tour.mp4") |>
-  play_tour(guide) |>
+  set_tour(guide) |>
+  play_tour() |>
   film()
 ```
 
@@ -112,23 +113,25 @@ A tour is better when things happen during it. So we play it scene by scene, wit
 library(shinywood)
 
 demo <- movie(app, "tour.mp4") |>
-  play_scene(guide, 1) |>
-  play_scene(guide, "Choose a dataset") |>
+  set_tour(guide) |>
+  play_scene(1) |>
+  play_scene("Choose a dataset") |>
   click("dataset") |>
   click("[data-value=cars]") |>
-  play_scene(guide, "Name it") |>
+  play_scene("Name it") |>
   click("caption") |>
   type("Speed and stopping distance", replace = TRUE) |>
-  play_scene(guide, "How many rows") |>
+  play_scene("How many rows") |>
   click("obs") |>
   type("5", replace = TRUE) |>
-  play_scene(guide, "The summary") |>
-  play_scene(guide, "The first rows") |>
-  end_tour(guide) |>
+  play_scene("The summary") |>
+  play_scene("The first rows") |>
+  end_tour() |>
   expect_text("h3", "Speed and stopping distance") |>
   expect_text("summary", "dist")
 ```
 
+- The movie has the tour since `set_tour()`, so the next steps do not need it.
 - A scene is chosen by its number or its title.
 - The menu of datasets opens outside of the highlighted input, and above the text of the
   scene, as a menu would. The pointer can choose in it.
@@ -161,7 +164,8 @@ wrong <- tour() |>
   scene("The plot", "It is not there.", at = "plot")
 
 movie(with_tour(wrong), "wrong.mp4", timeout = 2) |>
-  play_tour(wrong) |>
+  set_tour(wrong) |>
+  play_tour() |>
   film()
 ```
 

@@ -11,6 +11,7 @@ Write the guided tour of a 'shiny' app in R, as a pipe of scenes: a title, a tex
 \seealso{
 Useful links:
 \itemize{
+  \item \url{https://tada.science/trailer/}
   \item \url{https://github.com/tadascience/trailer}
   \item Report bugs at \url{https://github.com/tadascience/trailer/issues}
 }

@@ -5,6 +5,8 @@
 #' when a scene does not show, for example when the element that it points at is not
 #' in the app.
 #'
+#' * `set_tour()` gives the movie its tour, which the next steps play. It adds no
+#'   step itself.
 #' * `play_tour()` plays all of the tour: it starts it, stays on each scene for as
 #'   long as it takes to read, and clicks the button to go to the next one, until
 #'   the tour is done.
@@ -22,7 +24,8 @@
 #' input or a menu, shows above the overlay of the tour and the text of the scene,
 #' so that it can be clicked during a scene.
 #'
-#' @param movie A movie, from `shinywood::movie()`.
+#' @param movie A movie, from `shinywood::movie()`. For the functions that play, one
+#'   that has a tour, from `set_tour()`.
 #' @param tour A [tour()].
 #' @param start Whether to start the tour. Use `FALSE` when the app starts it by
 #'   itself, or when an earlier step does, such as a click on [tour_button()]. For
@@ -34,7 +37,7 @@
 #' @param click Whether to click on the buttons of the tour with the pointer. With
 #'   `FALSE`, the tour goes to the next scene without it.
 #'
-#' @return The movie, with the steps of the tour.
+#' @return The movie. For the functions that play, with the steps of the tour.
 #' @export
 #' @examples
 #' guide <- tour() |>
@@ -47,23 +50,35 @@
 #'
 #'   # All of the tour.
 #'   movie("app", "tour.mp4") |>
-#'     play_tour(guide)
+#'     set_tour(guide) |>
+#'     play_tour()
 #'
 #'   # Scene by scene, with steps of shinywood during a scene.
 #'   movie("app", "tour.mp4") |>
-#'     play_scene(guide, 1) |>
-#'     play_scene(guide, "Choose") |>
+#'     set_tour(guide) |>
+#'     play_scene(1) |>
+#'     play_scene("Choose") |>
 #'     click("dataset") |>
 #'     click("[data-value=cars]") |>
-#'     play_scene(guide, 3) |>
-#'     end_tour(guide)
+#'     play_scene(3) |>
+#'     end_tour()
 #' }
-play_tour <- function(movie, tour, start = TRUE, seconds = NULL, click = TRUE) {
+set_tour <- function(movie, tour) {
   check_shinywood()
+  check_movie(movie)
   check_tour(tour)
+  check_scenes(tour)
+  attr(movie, "trailer_tour") <- tour
+  movie
+}
+
+#' @rdname set_tour
+#' @export
+play_tour <- function(movie, start = TRUE, seconds = NULL, click = TRUE) {
+  tour <- movie_tour(movie)
   check_flag(start)
   check_flag(click)
-  n <- check_scenes(tour)
+  n <- length(tour)
   seconds <- seconds %||% reading_time(tour)
   if (
     !is.numeric(seconds) ||
@@ -88,20 +103,17 @@ play_tour <- function(movie, tour, start = TRUE, seconds = NULL, click = TRUE) {
   ended(movie, id)
 }
 
-#' @rdname play_tour
+#' @rdname set_tour
 #' @param scene The scene to play: its number, or its title.
 #' @export
 play_scene <- function(
   movie,
-  tour,
   scene,
   seconds = NULL,
   start = NULL,
   click = TRUE
 ) {
-  check_shinywood()
-  check_tour(tour)
-  check_scenes(tour)
+  tour <- movie_tour(movie)
   i <- scene_number(tour, scene)
   seconds <- seconds %||% reading_time(tour)[[i]]
   check_number(seconds)
@@ -130,18 +142,42 @@ play_scene <- function(
   shows(movie, id, i, seconds)
 }
 
-#' @rdname play_tour
+#' @rdname set_tour
 #' @export
-end_tour <- function(movie, tour, click = TRUE) {
-  check_shinywood()
-  check_tour(tour)
-  n <- check_scenes(tour)
+end_tour <- function(movie, click = TRUE) {
+  tour <- movie_tour(movie)
   check_flag(click)
   id <- js_id(tour)
   movie |>
-    shows(id, n) |>
+    shows(id, length(tour)) |>
     press_next(click) |>
     ended(id)
+}
+
+check_movie <- function(movie, call = rlang::caller_env()) {
+  if (!inherits(movie, "shinywood_movie")) {
+    cli::cli_abort(
+      "{.arg movie} must be a movie from {.fn shinywood::movie}, not {.obj_type_friendly {movie}}.",
+      call = call
+    )
+  }
+}
+
+# The tour that set_tour() gave to the movie.
+movie_tour <- function(movie, call = rlang::caller_env()) {
+  check_shinywood(call = call)
+  check_movie(movie, call = call)
+  tour <- attr(movie, "trailer_tour")
+  if (is.null(tour)) {
+    cli::cli_abort(
+      c(
+        "This movie has no tour.",
+        i = "Give it one with {.code set_tour(guide)} first."
+      ),
+      call = call
+    )
+  }
+  tour
 }
 
 check_shinywood <- function(call = rlang::caller_env()) {
